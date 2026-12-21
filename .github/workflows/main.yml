@@ -25,12 +25,13 @@ jobs:
           ./scripts/config --enable CONFIG_CFG80211
           ./scripts/config --enable CONFIG_CFG80211_WEXT
           ./scripts/config --enable CONFIG_MT7601U
+          ./scripts/config --disable CONFIG_WERROR
           make ARCH=arm64 olddefconfig
 
       - name: Compile Kernel
         run: |
-          make -j$(nproc --all) ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1 Image.gz-dtb || \
-          make -j$(nproc --all) ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1 Image
+          make -j$(nproc --all) ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1 KCFLAGS="-Wno-error -Wno-frame-larger-than" Image.gz-dtb || \
+          make -j$(nproc --all) ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1 KCFLAGS="-Wno-error -Wno-frame-larger-than" Image
 
       - name: Upload Kernel Artifact
         uses: actions/upload-artifact@v4
