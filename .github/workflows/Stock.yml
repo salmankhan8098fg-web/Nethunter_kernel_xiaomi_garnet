@@ -39,7 +39,7 @@ jobs:
           ./scripts/config --module CONFIG_RT2X00
           ./scripts/config --module CONFIG_RT2800USB
           ./scripts/config --disable CONFIG_WERROR
-          make ARCH=arm64 olddefconfig
+          make ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 olddefconfig
 
       - name: Build Kernel
         run: |
