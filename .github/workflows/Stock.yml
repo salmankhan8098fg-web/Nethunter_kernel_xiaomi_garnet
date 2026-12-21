@@ -1,27 +1,8 @@
-name: Build NetHunter Kernel (garnet)
-
-on:
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install build dependencies
+- name: Prepare lineage_stock.config with NetHunter & MT7601U flags
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential bc bison flex libssl-dev libelf-dev \
-            cpio zstd git python3 zip clang lld llvm curl
-
-      - name: Prepare lineage_stock.config with NetHunter & MT7601U flags
-        run: |
-          cp arch/arm64/configs/lineage_stock.config arch/arm64/configs/garnet_config
-          cat << 'EOF' >> arch/arm64/configs/garnet_config
+          mkdir -p out
+          cp arch/arm64/configs/lineage_stock.config out/.config
+          cat << 'EOF' >> out/.config
 
           # NetHunter Core & Packet Injection
           CONFIG_CFG80211=y
@@ -46,18 +27,5 @@ jobs:
         run: |
           export ARCH=arm64
           export SUBARCH=arm64
-          make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 garnet_config
+          make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 olddefconfig
           make -j$(nproc) O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 Image.gz dtbs modules
-
-      - name: Package Output
-        run: |
-          mkdir -p artifact
-          cp out/arch/arm64/boot/Image.gz artifact/ || true
-          cp out/arch/arm64/boot/dts/qcom/*.dtb artifact/ 2>/dev/null || true
-          zip -r Garnet-nethunter-kernel.zip artifact/
-
-      - name: Upload Kernel Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Garnet-nethunter-kernel
-          path: Garnet-nethunter-kernel.zip
