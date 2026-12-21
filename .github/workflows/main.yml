@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout Repository
@@ -16,7 +16,7 @@ jobs:
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex gcc-aarch64-linux-gnu git libelf-dev liblz4-tool libncurses-dev libssl-dev libxml2 lzop rsync schedtool zip zlib1g-dev clang lld llvm python3
+          sudo apt-get install -y bc bison build-essential ccache curl flex gcc-aarch64-linux-gnu git libelf-dev lz4 libncurses-dev libssl-dev libxml2-dev lzop rsync schedtool zip zlib1g-dev clang lld llvm python3
 
       - name: Prepare Kernel Config (with MT7601U & MAC80211)
         run: |
